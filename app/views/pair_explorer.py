@@ -44,7 +44,7 @@ if math.isnan(hl):
 elif not (cfg.min_half_life <= hl <= cfg.max_half_life):
     problems.append(f"half-life {hl:.1f} outside {cfg.min_half_life:g} to {cfg.max_half_life:g} days")
 if math.isnan(hurst):
-    notes.append("Hurst unavailable (NaN) — currently counted as passing")
+    notes.append("Hurst unavailable — pair would be rejected")
 elif hurst >= cfg.max_hurst_exponent:
     problems.append(f"Hurst {hurst:.2f} not below {cfg.max_hurst_exponent:g}")
 if problems:
@@ -59,7 +59,7 @@ c = st.columns(4)
 with c[0]:
     metric_card("Half-life", "n/a" if math.isnan(hl) else f"{hl:.1f} days")
 with c[1]:
-    metric_card("Hurst exponent", "n/a (NaN)" if math.isnan(hurst) else f"{hurst:.2f}")
+    metric_card("Hurst exponent", "unavailable" if math.isnan(hurst) else f"{hurst:.2f}")
 with c[2]:
     metric_card("Round trips", str(stats["num_trades"]))
 with c[3]:

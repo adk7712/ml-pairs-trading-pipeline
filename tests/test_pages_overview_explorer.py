@@ -39,7 +39,7 @@ def test_explorer_loads(explorer):
     assert not explorer.exception
     assert explorer.title[0].value == "Pair explorer"
     assert len(explorer.selectbox[0].options) > 1
-    assert "Hurst unavailable" in " ".join(m.value for m in explorer.markdown)
+    assert "Passes the current filters" in " ".join(m.value for m in explorer.markdown)
 
 
 def test_explorer_switch(explorer):

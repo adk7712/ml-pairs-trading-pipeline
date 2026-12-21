@@ -162,7 +162,7 @@ with st.form("lab_form"):
     with c2:
         st.markdown("**Pair filters**")
         st.slider("Maximum Hurst exponent", 0.30, 0.60, step=0.01, key="lab_max_hurst",
-                  help="max_hurst_exponent: lower values demand more mean-reverting pairs. Currently under review.")
+                  help="max_hurst_exponent: lower values demand more mean-reverting pairs.")
         st.slider("Minimum half-life (days)", 5, 60, key="lab_min_hl",
                   help="min_half_life: ignore spreads that revert faster than this.")
         st.slider("Maximum half-life (days)", 100, 400, step=10, key="lab_max_hl",

@@ -64,7 +64,8 @@ def _get_cluster_pairs(cluster_id: Any, cluster: List[str], prices_in: pd.DataFr
 
         # hurst exponent filter
         hurst = compute_hurst(spread_in)
-        if hurst is None or hurst >= config.max_hurst_exponent:
+        # unavailable (None / non-finite) Hurst is treated conservatively as rejected
+        if hurst is None or not np.isfinite(hurst) or hurst >= config.max_hurst_exponent:
             funnel_stats.append({
                 "cluster": cluster_id, "pair": f"{y_tkr}-{x_tkr}",
                 "step": "hurst_rejected", "hurst": hurst

@@ -73,7 +73,6 @@ def render_sidebar() -> None:
         data_access.get_use_demo()  # ensure default
         st.toggle("Use synthetic demo data", key="use_demo")
         st.caption(f"Data source: {data_access.source_label()}")
-        banner("The Hurst filter is under review: pair counts and metrics may change.", "warn")
         cfg = data_access.get_config()
         st.caption(
             f"Out-of-sample window: {cfg.out_of_sample_start} to {cfg.end_date}. "

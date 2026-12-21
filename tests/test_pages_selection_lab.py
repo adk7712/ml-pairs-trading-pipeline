@@ -29,11 +29,12 @@ def lab_run():
     return at.run()
 
 
-def test_pair_selection_renders_with_nan_warning(selection):
+def test_pair_selection_renders_with_hurst_explainer(selection):
     assert not selection.exception
     assert selection.title[0].value == "Pair selection"
     html = " ".join(m.value for m in selection.markdown)
-    assert "Hurst is unavailable (NaN) for" in html and "under review" in html
+    assert "under review" not in html and "NaN" not in html
+    assert any("H = 0.5 is a random walk" in c.value for c in selection.caption)
     assert len(selection.dataframe) >= 2  # clusters + traded pairs (rejected may be empty)
 
 

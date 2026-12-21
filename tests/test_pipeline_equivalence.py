@@ -1,8 +1,8 @@
 """Equivalence tests: the refactored pipeline must reproduce the original outputs.
 
-Golden files in tests/golden/ were produced by the ORIGINAL main.main() (commit
-c6524fb) on the synthetic prices from tests/synthetic_data.py. Regenerate them
-with tests/make_golden.py (see its module docstring).
+Golden files in tests/golden/ now pin the post-Hurst-fix pipeline (regenerate with
+tests/regenerate_golden.py). They were originally produced by the ORIGINAL main.main() (commit
+c6524fb, buggy Hurst) via tests/make_golden.py.
 """
 
 import json

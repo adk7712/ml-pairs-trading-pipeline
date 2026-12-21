@@ -1,5 +1,11 @@
 """Generate golden outputs from the ORIGINAL pipeline (main.main) on synthetic data.
 
+NOTE: this records the ORIGINAL pre-fix behaviour (commit c6524fb, where the
+Hurst filter silently passed every pair because of an index-alignment bug).
+tests/golden now pins the POST-FIX behaviour; regenerate it with
+tests/regenerate_golden.py instead. Running this script overwrites the goldens
+with the old buggy behaviour.
+
 Usage (from anywhere):
 
     git -C /home/user/ml-pairs-trading-pipeline worktree add --detach /tmp/orig_wt c6524fb

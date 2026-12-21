@@ -63,10 +63,12 @@ st.markdown(
 n_nan, n_tot = hurst_nan_counts(res)
 if n_nan:
     banner(
-        f"Hurst is unavailable (NaN) for {n_nan} of {n_tot} traded pairs; NaN currently passes the Hurst "
-        "filter, so this step may not be rejecting anything. This is under review.",
+        f"Hurst is unavailable for {n_nan} of {n_tot} traded pairs. Pairs with an unavailable Hurst "
+        "exponent are normally rejected, so please check the data.",
         "warn",
     )
+else:
+    st.caption("A Hurst exponent H below the cutoff indicates mean reversion; H = 0.5 is a random walk.")
 
 left, right = st.columns(2)
 with left:
@@ -90,7 +92,9 @@ if rej.empty:
         "Tightening them in the Strategy lab will start rejecting pairs."
     )
 else:
-    st.dataframe(rej, hide_index=True, width="stretch")
+    rej_show = rej.copy()
+    rej_show["value"] = [("unavailable" if pd.isna(v) else f"{float(v):.3f}") for v in rej_show["value"]]
+    st.dataframe(rej_show, hide_index=True, width="stretch")
 
 st.subheader("Traded pairs")
 tp = traded_pairs_table(res)
