@@ -5,7 +5,7 @@ from config import RISK_PER_TRADE, COMMISSION_BPS
 
 # backtest a single pair using Cash and Share tracking with lazy hedging
 # executes trades at OPEN prices and subtracts transaction costs.
-def backtest(y_close: pd.Series, x_close: pd.Series, y_open: pd.Series, x_open: pd.Series, beta: pd.Series, signal: pd.Series, capital: float) -> Tuple[pd.Series, pd.DataFrame]:
+def backtest(y_close: pd.Series, x_close: pd.Series, y_open: pd.Series, x_open: pd.Series, beta: pd.Series, signal: pd.Series, capital: float, risk_per_trade: float = RISK_PER_TRADE, commission_bps: float = COMMISSION_BPS) -> Tuple[pd.Series, pd.DataFrame]:
     pnl: List[float] = []
     trades_list: List[Dict[str, Any]] = []
 
@@ -50,7 +50,7 @@ def backtest(y_close: pd.Series, x_close: pd.Series, y_open: pd.Series, x_open: 
                     target_shares_x = 0.0
                 else:
                     # calc size based on volatility
-                    target_size = (capital * RISK_PER_TRADE) / current_vol
+                    target_size = (capital * risk_per_trade) / current_vol
                     current_beta = beta.iloc[t - 1]
 
                     target_shares_y = target_size * sig
@@ -68,7 +68,7 @@ def backtest(y_close: pd.Series, x_close: pd.Series, y_open: pd.Series, x_open: 
         # simulate transaction fees
         traded_value_y = abs(delta_y * price_y_trade)
         traded_value_x = abs(delta_x * price_x_trade)
-        commission = (traded_value_y + traded_value_x) * (COMMISSION_BPS / 10000.0)
+        commission = (traded_value_y + traded_value_x) * (commission_bps / 10000.0)
 
         # cost using OPEN prices
         trade_cost = (delta_y * price_y_trade) + (delta_x * price_x_trade)

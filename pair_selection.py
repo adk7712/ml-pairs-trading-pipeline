@@ -5,7 +5,7 @@ from config import MIN_COINT_OBS, PVAL_THRESHOLD
 import warnings
 from typing import List, Tuple
 
-def find_pairs(prices: pd.DataFrame, tickers: List[str], pval_threshold: float = PVAL_THRESHOLD) -> List[Tuple[str, str]]:
+def find_pairs(prices: pd.DataFrame, tickers: List[str], pval_threshold: float = PVAL_THRESHOLD, min_obs: int = MIN_COINT_OBS) -> List[Tuple[str, str]]:
     """
     Returns a list of candidate pairs that pass the cointegration test.
     """
@@ -26,7 +26,7 @@ def find_pairs(prices: pd.DataFrame, tickers: List[str], pval_threshold: float =
             aligned_y = aligned_y.dropna()
             aligned_x = aligned_x.dropna()
 
-            if len(aligned_y) < MIN_COINT_OBS or len(aligned_x) < MIN_COINT_OBS:
+            if len(aligned_y) < min_obs or len(aligned_x) < min_obs:
                 warnings.warn(f"Cointegration test for {s1}-{s2} skipped: Insufficient observations after dropping NaNs.")
                 continue
 

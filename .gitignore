@@ -27,3 +27,6 @@ reports/
 # --- OS Specific ---
 .DS_Store
 Thumbs.db
+# keep golden regression fixtures
+!tests/golden/
+!tests/golden/*
