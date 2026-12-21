@@ -76,8 +76,17 @@ class StrategyConfig:
     stop_exit_factor: float = STOP_EXIT_FACTOR
     commission_bps: float = COMMISSION_BPS
     n_clusters: int = 6
+    # opt-in strategy experiments; defaults reproduce the original behaviour exactly
+    selection_spread: str = "rolling"  # "rolling" (current) | "static" (Engle-Granger residual)
+    multiple_testing: str = "none"     # "none" (current) | "bh" (Benjamini-Hochberg across all clusters)
+    fdr_alpha: float = 0.05            # FDR level used when multiple_testing == "bh"
+    warm_start: bool = False           # use in-sample tail as warm-up history for out-of-sample rolling stats
 
     def __post_init__(self) -> None:
+        if self.selection_spread not in ("rolling", "static"):
+            raise ValueError(f"selection_spread must be 'rolling' or 'static', got {self.selection_spread!r}")
+        if self.multiple_testing not in ("none", "bh"):
+            raise ValueError(f"multiple_testing must be 'none' or 'bh', got {self.multiple_testing!r}")
         # normalise lists to tuples so the config stays hashable
         if not isinstance(self.tickers, tuple):
             object.__setattr__(self, "tickers", tuple(self.tickers))

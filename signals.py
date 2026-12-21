@@ -11,7 +11,8 @@ def zscore(series: pd.Series, window: int) -> pd.Series:
     std: pd.Series = series.rolling(window).std()
     return (series - mean) / std
 
-def generate_signals(spread: pd.Series, window: int, entry_z: float, exit_z: float, half_life: Optional[float] = None, stop_loss_z: float = STOP_LOSS_Z_THRESHOLD, stop_exit_factor: float = STOP_EXIT_FACTOR) -> pd.Series:
+def generate_signals(spread: pd.Series, window: int, entry_z: float, exit_z: float, half_life: Optional[float] = None, stop_loss_z: float = STOP_LOSS_Z_THRESHOLD, stop_exit_factor: float = STOP_EXIT_FACTOR, start_index: int = 0) -> pd.Series:
+    # start_index: the state machine begins at this bar; earlier bars (warm-up) stay flat (0).
     z: pd.Series = zscore(spread, window)
     signal: pd.Series = pd.Series(0, index=z.index, dtype=int)
 
@@ -29,7 +30,7 @@ def generate_signals(spread: pd.Series, window: int, entry_z: float, exit_z: flo
         max_days = int(half_life * stop_exit_factor)
 
     # iterate through z-scores to generate trading signals
-    for t in range(1, len(z)):
+    for t in range(max(1, start_index), len(z)):
         # if Z-score is nan, maintain the last known position and update days_in_position if a position is held.
         if pd.isna(z.iloc[t]):
             signal.iloc[t] = current_position

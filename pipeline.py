@@ -10,7 +10,7 @@ from config import StrategyConfig
 from data import load_prices
 from half_life import compute_half_life
 from hurst import compute_hurst
-from pair_selection import find_pairs
+from pair_selection import benjamini_hochberg, find_pairs, find_pairs_with_pvalues
 from signals import compute_spread, generate_signals
 
 ProgressFn = Callable[[str, float], None]
@@ -33,12 +33,26 @@ class PipelineResults:
     pca_df: pd.DataFrame
 
 
-def _get_cluster_pairs(cluster_id: Any, cluster: List[str], prices_in: pd.DataFrame, funnel_stats: List[Dict[str, Any]], config: StrategyConfig) -> List[Tuple[Tuple[str, str], Any]]:
+def static_residual_spread(y: pd.Series, x: pd.Series) -> pd.Series:
+    """
+    Engle-Granger style static spread: residual of OLS log(y) = a + b*log(x) fitted once over the
+    given (in-sample) window. Used only for the SELECTION filters when selection_spread="static";
+    trading always uses the rolling-beta spread. Uses in-sample data only (no look-ahead).
+    """
+    ly = np.log(y).dropna()
+    lx = np.log(x).dropna()
+    ly, lx = ly.align(lx, join="inner")
+    b, a = np.polyfit(lx.to_numpy(), ly.to_numpy(), 1)
+    return ly - a - b * lx
+
+
+def _get_cluster_pairs(cluster_id: Any, cluster: List[str], prices_in: pd.DataFrame, funnel_stats: List[Dict[str, Any]], config: StrategyConfig, candidate_pairs: Optional[List[Tuple[str, str]]] = None) -> List[Tuple[Tuple[str, str], Any]]:
     """
     identifies valid pairs within a cluster based on cointegration, half-life, and hurst exponent.
     Returns a list of ((y_ticker, x_ticker), half_life).
     """
-    candidate_pairs = find_pairs(prices_in, cluster, pval_threshold=config.pval_threshold, min_obs=config.min_coint_obs)
+    if candidate_pairs is None:
+        candidate_pairs = find_pairs(prices_in, cluster, pval_threshold=config.pval_threshold, min_obs=config.min_coint_obs)
     funnel_stats.append({
         "cluster": cluster_id,
         "step": "cointegration",
@@ -50,8 +64,11 @@ def _get_cluster_pairs(cluster_id: Any, cluster: List[str], prices_in: pd.DataFr
         y_in = prices_in[y_tkr]
         x_in = prices_in[x_tkr]
 
-        beta_in = (y_in.rolling(config.rolling_beta).cov(x_in) / x_in.rolling(config.rolling_beta).var()).shift(1)
-        spread_in = compute_spread(y_in, x_in, beta_in)
+        if config.selection_spread == "static":
+            spread_in = static_residual_spread(y_in, x_in)
+        else:
+            beta_in = (y_in.rolling(config.rolling_beta).cov(x_in) / x_in.rolling(config.rolling_beta).var()).shift(1)
+            spread_in = compute_spread(y_in, x_in, beta_in)
 
         # half life filter
         hl = compute_half_life(spread_in)
@@ -82,18 +99,36 @@ def _get_cluster_pairs(cluster_id: Any, cluster: List[str], prices_in: pd.DataFr
     return passed_pairs
 
 
-def _run_backtests(all_passed_pairs: List[Tuple[Tuple[str, str], Any]], prices_out: pd.DataFrame, opens_out: pd.DataFrame, allocated_capital: float, config: StrategyConfig, all_pnl: List[pd.Series], all_trades: List[pd.DataFrame]) -> None:
+def _run_backtests(all_passed_pairs: List[Tuple[Tuple[str, str], Any]], prices_out: pd.DataFrame, opens_out: pd.DataFrame, allocated_capital: float, config: StrategyConfig, all_pnl: List[pd.Series], all_trades: List[pd.DataFrame], closes_full: Optional[pd.DataFrame] = None, opens_full: Optional[pd.DataFrame] = None) -> None:
     """
     Runs backtest for all selected pairs using the allocated capital.
     """
-    for (y_tkr, x_tkr), hl in all_passed_pairs:
-        # Closes for signal generation
-        y_out = prices_out[y_tkr]
-        x_out = prices_out[x_tkr]
+    # warm_start: prepend the tail of the in-sample history (strictly before the OOS start) so that
+    # rolling beta / z-score / volatility are available on the first OOS day. Warm-up bars are
+    # forced flat, so they produce no trades and no PnL; results are trimmed back to OOS dates.
+    warm_n = 0
+    if config.warm_start and closes_full is not None and opens_full is not None and len(prices_out):
+        oos_start = prices_out.index[0]
+        n_pre = int((closes_full.index < oos_start).sum())
+        warm_n = min(n_pre, config.rolling_beta + max(config.zscore_window, 60) + 1)
+        if warm_n:
+            ext_closes = closes_full.iloc[n_pre - warm_n: n_pre + len(prices_out)]
+            ext_opens = opens_full.reindex(ext_closes.index)
+        else:
+            warm_n = 0
 
-        # Opens for execution
-        y_out_open = opens_out[y_tkr]
-        x_out_open = opens_out[x_tkr]
+    for (y_tkr, x_tkr), hl in all_passed_pairs:
+        if warm_n:
+            y_out, x_out = ext_closes[y_tkr], ext_closes[x_tkr]
+            y_out_open, x_out_open = ext_opens[y_tkr], ext_opens[x_tkr]
+        else:
+            # Closes for signal generation
+            y_out = prices_out[y_tkr]
+            x_out = prices_out[x_tkr]
+
+            # Opens for execution
+            y_out_open = opens_out[y_tkr]
+            x_out_open = opens_out[x_tkr]
 
         beta_out = (y_out.rolling(config.rolling_beta).cov(x_out) / x_out.rolling(config.rolling_beta).var()).shift(1)
         spread_out = compute_spread(y_out, x_out, beta_out)
@@ -101,13 +136,19 @@ def _run_backtests(all_passed_pairs: List[Tuple[Tuple[str, str], Any]], prices_o
         # generate signals using Close prices
         signal = generate_signals(
             spread_out, config.zscore_window, config.entry_z, config.exit_z, half_life=hl,
-            stop_loss_z=config.stop_loss_z_threshold, stop_exit_factor=config.stop_exit_factor
+            stop_loss_z=config.stop_loss_z_threshold, stop_exit_factor=config.stop_exit_factor,
+            start_index=warm_n,
         )
 
         pnl, trades = backtest(
             y_out, x_out, y_out_open, x_out_open, beta_out, signal, allocated_capital,
             risk_per_trade=config.risk_per_trade, commission_bps=config.commission_bps
         )
+
+        if warm_n:
+            pnl = pnl.iloc[warm_n - 1:]  # pnl starts at bar 1 of the extended series
+            if not trades.empty:
+                trades = trades[trades["date"] >= prices_out.index[0]].reset_index(drop=True)
 
         # a pair that never traded has an empty trades frame: skip it
         if not trades.empty:
@@ -147,8 +188,20 @@ def run_pipeline(config: StrategyConfig, prices: Optional[Tuple[pd.DataFrame, pd
     funnel_stats: List[Dict[str, Any]] = []
     all_passed_pairs: List[Tuple[Tuple[str, str], Any]] = []
     n_clusters_found = len(clusters)
+    bh_candidates: Optional[Dict[Any, List[Tuple[str, str]]]] = None
+    if config.multiple_testing == "bh":
+        # run the cointegration test for every cluster first, pool the p-values across ALL
+        # clusters (one family of tests), and apply Benjamini-Hochberg at level fdr_alpha
+        tested = {cid: find_pairs_with_pvalues(prices_in, cl, min_obs=config.min_coint_obs) for cid, cl in clusters.items()}
+        flat = [(cid, a, b, p) for cid, rows in tested.items() for a, b, p in rows]
+        reject = benjamini_hochberg([r[3] for r in flat], config.fdr_alpha)
+        bh_candidates = {cid: [] for cid in clusters}
+        for (cid, a, b, _), keep in zip(flat, reject):
+            if keep:
+                bh_candidates[cid].append((a, b))
     for i, (cluster_id, cluster) in enumerate(clusters.items()):
-        all_passed_pairs.extend(_get_cluster_pairs(cluster_id, cluster, prices_in, funnel_stats, config))
+        cand = bh_candidates[cluster_id] if bh_candidates is not None else None
+        all_passed_pairs.extend(_get_cluster_pairs(cluster_id, cluster, prices_in, funnel_stats, config, candidate_pairs=cand))
         _report("pairs", (i + 1) / n_clusters_found)
 
     if not all_passed_pairs:
@@ -161,7 +214,7 @@ def run_pipeline(config: StrategyConfig, prices: Optional[Tuple[pd.DataFrame, pd
     _report("backtest", 0.0)
     all_pnl: List[pd.Series] = []
     all_trades: List[pd.DataFrame] = []
-    _run_backtests(all_passed_pairs, prices_out, opens_out, allocated_capital_per_pair, config, all_pnl, all_trades)
+    _run_backtests(all_passed_pairs, prices_out, opens_out, allocated_capital_per_pair, config, all_pnl, all_trades, closes_full=closes, opens_full=opens)
 
     if not all_pnl:
         raise RuntimeError("No trades generated during backtest.")
