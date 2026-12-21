@@ -115,10 +115,11 @@ def funnel_fig(res: PipelineResults) -> go.Figure:
     data = funnel_counts(res)
     fig = go.Figure(go.Bar(
         x=[n for _, n in data], y=[l for l, _ in data], orientation="h", text=[n for _, n in data],
-        textposition="outside", marker_color=[TEAL, TEAL, TEAL, ORANGE]))
+        textposition="outside", cliponaxis=False, marker_color=[TEAL, TEAL, TEAL, ORANGE]))
     fig.update_yaxes(autorange="reversed", showgrid=False)
-    fig.update_xaxes(title_text="Number of pairs")
-    return _style(fig, height=260, l=170, r=40)
+    fig.update_xaxes(title_text="Number of pairs",
+                     range=[0, max(1, max(n for _, n in data)) * 1.15])
+    return _style(fig, height=260, l=170, r=60)
 
 
 def rejected_pairs_table(res: PipelineResults) -> pd.DataFrame:
@@ -170,9 +171,12 @@ def pair_zscore_fig(res: PipelineResults, pair: str) -> go.Figure:
     for lvl, color, nm in ((cfg.entry_z, ORANGE, "Entry"), (cfg.exit_z, TEAL, "Exit"),
                            (cfg.stop_loss_z_threshold, "#B91C1C", "Stop")):
         for sgn in (1, -1):
+            # Every line gets a real label: annotation_text=None still creates an
+            # annotation entry with text=None, which renders as the 'new text' placeholder.
             fig.add_hline(y=sgn * lvl, line=dict(color=color, dash="dash", width=1),
-                          annotation_text=f"{nm} {sgn * lvl:+g}" if sgn == 1 else None,
-                          annotation_position="top left")
+                          annotation_text=f"{nm} {sgn * lvl:+.1f}",
+                          annotation_position="top right" if sgn == 1 else "bottom right",
+                          annotation_font=dict(size=11, color=MUTED))
     log = _pair_log(res, pair)
     if len(log):
         prev = log["position"].shift(1).fillna(0)

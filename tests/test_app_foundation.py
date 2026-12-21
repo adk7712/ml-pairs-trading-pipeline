@@ -78,3 +78,12 @@ def test_app_runs():
     at.session_state["use_demo"] = True
     at.run()
     assert not at.exception
+
+
+def test_pair_zscore_threshold_labels(res):
+    pair = charts.pair_list(res)[0]
+    fig = charts.pair_zscore_fig(res, pair)
+    texts = [a.text for a in fig.layout.annotations]
+    assert "new text" not in texts
+    labels = [t for t in texts if t and any(w in t for w in ("Stop", "Entry", "Exit"))]
+    assert len(labels) == 6

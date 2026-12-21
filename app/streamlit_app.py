@@ -17,7 +17,7 @@ render_sidebar()
 pages = [
     st.Page("views/overview.py", title="Overview", icon=":material/dashboard:", default=True),
     st.Page("views/strategy_lab.py", title="Strategy lab", icon=":material/tune:"),
-    st.Page("views/pair_selection.py", title="Pair selection", icon=":material/filter_alt:"),
+    st.Page("views/pair_selection_page.py", title="Pair selection", icon=":material/filter_alt:"),
     st.Page("views/pair_explorer.py", title="Pair explorer", icon=":material/query_stats:"),
 ]
 st.navigation(pages).run()
