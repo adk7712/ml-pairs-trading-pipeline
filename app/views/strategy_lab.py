@@ -14,6 +14,7 @@ import streamlit as st  # noqa: E402
 from app import charts  # noqa: E402
 from app.data_access import (  # noqa: E402
     DataUnavailable, PipelineEmpty, get_config, get_results, get_use_demo, set_config,
+    show_unexpected_error,
 )
 from app.ui import ORANGE, TEAL, banner, fmt_money, fmt_pct  # noqa: E402
 from config import StrategyConfig  # noqa: E402
@@ -102,6 +103,11 @@ def _run(cfg: StrategyConfig):
             status.update(label="No tradable pairs at these settings", state="error")
             bar.empty()
             st.warning(str(exc))
+            return None
+        except Exception as exc:  # noqa: BLE001
+            status.update(label="Unexpected error", state="error")
+            bar.empty()
+            show_unexpected_error(exc)
             return None
         bar.progress(1.0, text="Done")
         status.update(label="Run complete", state="complete", expanded=False)
@@ -192,6 +198,12 @@ if run:
         if out is not None:
             set_config(cfg)
             st.session_state["lab_baseline"], st.session_state["lab_latest"] = out
+            st.session_state["lab_source"] = get_use_demo()
+
+# Discard results computed on a different data source (real vs demo).
+if st.session_state.get("lab_source") != get_use_demo():
+    for _k in ("lab_baseline", "lab_latest", "lab_source"):
+        st.session_state.pop(_k, None)
 
 base = st.session_state.get("lab_baseline")
 latest = st.session_state.get("lab_latest")

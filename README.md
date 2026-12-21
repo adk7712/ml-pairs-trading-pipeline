@@ -67,7 +67,7 @@ Cumulative equity curve and drawdown profile for the out-of-sample period.
 ![Equity Curve](assets/equity_curve.png)
 
 Portfolio performance was dragged down by the `AVGO-GOOGL` pair, as can be seen below:
-![HD-ORCL Dynamics](assets/pnl_by_pair.png)
+![PnL by pair](assets/pnl_by_pair.png)
 
 ---
 
@@ -102,21 +102,34 @@ python scripts/build_price_cache.py   # optional: pre-download real prices
 streamlit run app/streamlit_app.py
 ```
 
-Use the "Use synthetic demo data" toggle in the sidebar to explore the app offline. Without a cache, the first real-data run downloads prices from Yahoo Finance and caches them in `data/prices_cache.parquet`; this takes about a minute.
+Use the "Use synthetic demo data" toggle in the sidebar to explore the app offline. Without `data/prices_cache.parquet` the app starts in demo mode and shows a banner; run `python scripts/build_price_cache.py` (always downloads fresh data and replaces the cache only on success) to enable real data. Turning demo mode off without a cache attempts one download, and a failure is remembered for 10 minutes.
 
 ### Project layout
 
 ```
+main.py            # command-line entry point
 pipeline.py        # run_pipeline(config, prices, progress)
 config.py          # StrategyConfig
+data.py            # price download (yfinance)
+clustering.py      # PCA + K-Means asset segmentation
+pair_selection.py  # cointegration / Hurst / half-life funnel
+hurst.py           # Hurst exponent
+half_life.py       # Ornstein-Uhlenbeck half-life
+signals.py         # z-score entry/exit signals
+backtest.py        # backtesting engine
+visualizations.py  # report charts
+assets/            # report images
 app/               # Streamlit dashboard (streamlit_app.py + pages)
 tests/             # pytest suite and synthetic data
 scripts/           # build_price_cache.py
+requirements.txt
+requirements-dev.txt  # runtime + test dependencies
 ```
 
 ### Tests
 
 ```bash
+pip install -r requirements-dev.txt
 python -m pytest tests -q
 ```
 
@@ -147,7 +160,7 @@ The free tier puts apps to sleep when idle and has limited memory. Hugging Face 
     pip install -r requirements.txt
     ```
 
-3. **Edit config.py to adjust tickers, risk parameters, or statistical thresholds.**
+3. **Edit config.py to adjust tickers, risk parameters, or statistical thresholds, or use the Strategy lab in the dashboard.**
 
 4. **Run the pipeline:**
     ```bash

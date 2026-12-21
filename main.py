@@ -1,3 +1,5 @@
+import os
+
 import pandas as pd
 
 from config import StrategyConfig
@@ -14,6 +16,8 @@ def _print_progress(stage: str, fraction: float) -> None:
 
 def _write_reports(results: PipelineResults) -> None:
     cfg = results.config
+    # reports/ is gitignored, so it does not exist on a fresh clone
+    os.makedirs(os.path.join("reports", "pair_dynamics"), exist_ok=True)
     results.trade_log.to_csv("trade_log.csv", index=False)
     results.funnel.to_csv("trade_funnel.csv", index=False)
     results.pair_summary.to_csv("pair_summary.csv")

@@ -109,7 +109,8 @@ def _run_backtests(all_passed_pairs: List[Tuple[Tuple[str, str], Any]], prices_o
             risk_per_trade=config.risk_per_trade, commission_bps=config.commission_bps
         )
 
-        if pnl.notna().sum() > 0:
+        # a pair that never traded has an empty trades frame: skip it
+        if not trades.empty:
             all_pnl.append(pnl)
             trades["pair"] = f"{y_tkr}-{x_tkr}"
             trades["half_life"] = hl
@@ -188,8 +189,10 @@ def run_pipeline(config: StrategyConfig, prices: Optional[Tuple[pd.DataFrame, pd
     pair_summary["max_drawdown"] = trade_log.groupby("pair")["pnl"].apply(lambda x: (x.cumsum().cummax() - x.cumsum()).max())
     pair_summary = pair_summary.sort_values(by="total_pnl", ascending=False)
 
+    port_std = portfolio.std()
+    sharpe = float(portfolio.mean() / port_std * np.sqrt(252)) if pd.notna(port_std) and port_std > 0 else 0.0
     metrics: Dict[str, float] = {
-        "sharpe": portfolio.mean() / portfolio.std() * np.sqrt(252),
+        "sharpe": sharpe,
         "max_drawdown_pct": max_drawdown_pct,
         "total_pnl": cum.iloc[-1],
         "active_days": int((portfolio != 0).sum()),

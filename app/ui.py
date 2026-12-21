@@ -73,6 +73,11 @@ def render_sidebar() -> None:
         data_access.get_use_demo()  # ensure default
         st.toggle("Use synthetic demo data", key="use_demo")
         st.caption(f"Data source: {data_access.source_label()}")
+        if not data_access.cache_exists():
+            if st.session_state.get("use_demo"):
+                st.info(data_access.NO_CACHE_BANNER)
+            else:
+                st.warning("No price cache found: real data will be downloaded from Yahoo Finance, which may fail.")
         cfg = data_access.get_config()
         st.caption(
             f"Out-of-sample window: {cfg.out_of_sample_start} to {cfg.end_date}. "

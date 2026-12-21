@@ -16,6 +16,11 @@ def generate_signals(spread: pd.Series, window: int, entry_z: float, exit_z: flo
     signal: pd.Series = pd.Series(0, index=z.index, dtype=int)
 
     current_position: int = 0 # init current trading position [-1 -> short, 0 -> flat, 1 -> long]
+    # Stop-loss re-entry block: after a STOP exit (z-score stop or time stop) no new
+    # entry is allowed until |z| has first come back inside the exit band (|z| < exit_z).
+    # This prevents a blown-out spread from producing a chain of immediate round trips.
+    # Normal exits never block. The flag persists across NaN days.
+    blocked: bool = False
     days_in_position: int = 0 # track how many days the current position has been open for time-based stop loss
 
     # determine max holding period based on half-life
@@ -46,6 +51,7 @@ def generate_signals(spread: pd.Series, window: int, entry_z: float, exit_z: flo
         if current_position != 0 and max_days is not None and days_in_position > max_days:
             current_position = 0 # close position
             days_in_position = 0 # reset counter
+            blocked = True # no re-entry until z re-enters the exit band
             signal.iloc[t] = 0 # signal to be flat
             continue # skip further signal generation for this day
 
@@ -54,6 +60,7 @@ def generate_signals(spread: pd.Series, window: int, entry_z: float, exit_z: flo
         if current_position != 0 and abs(z.iloc[t]) > stop_loss_z:
             current_position = 0 # close position
             days_in_position = 0 # reset counter
+            blocked = True # no re-entry until z re-enters the exit band
             signal.iloc[t] = 0 # signal to be flat
             continue # skip further signal generation for this day
 
@@ -63,7 +70,11 @@ def generate_signals(spread: pd.Series, window: int, entry_z: float, exit_z: flo
         #   - enter long if z score is below -entry_z (spread narrow, expected to expand)
         # if currently in a position (current_position != 0):
         #   - exit if absolute z score falls below exit_z (spread has mean-reverted sufficiently)
-        if z.iloc[t] > entry_z and current_position == 0: # entry condition for short
+        if blocked and abs(z.iloc[t]) < exit_z:
+            blocked = False
+        if blocked:
+            pass
+        elif z.iloc[t] > entry_z and current_position == 0: # entry condition for short
             current_position = -1
             days_in_position = 0 # reset on new entry
         elif z.iloc[t] < -entry_z and current_position == 0: # entry condition for long
