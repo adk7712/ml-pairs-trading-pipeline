@@ -17,6 +17,8 @@ ENV/
 *.csv
 *.json
 *.parquet
+# allow committing the price cache so hosted deployments need not reach Yahoo Finance
+!data/prices_cache.parquet
 
 # --- Reports & Visualizations ---
 reports/
