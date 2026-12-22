@@ -465,8 +465,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         md = sim_report(a.cache_dir, a.seeds, a.bt_seeds, a.variants)
         path = a.out or out_dir / "strategy_comparison_sim.md"
     elif a.source == "demo":
-        from tests.synthetic_data import make_prices
-        md, _ = single_data_report(make_prices(), "Strategy comparison on the synthetic demo data (tests.synthetic_data.make_prices)", a.variants)
+        from demo_data import make_prices
+        md, _ = single_data_report(make_prices(), "Strategy comparison on the synthetic demo data (demo_data.make_prices)", a.variants)
         path = a.out or out_dir / "strategy_comparison_demo.md"
     else:
         from app import data_access

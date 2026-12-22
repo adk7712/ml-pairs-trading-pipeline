@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.synthetic_data import make_prices
+from demo_data import make_prices
 
 SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "build_price_cache.py"
 

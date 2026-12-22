@@ -39,8 +39,8 @@ GOLDEN_FILES = ["trade_log.csv", "trade_funnel.csv", "pair_summary.csv"]
 
 # Import the synthetic fixture before the original code is put on sys.path,
 # so that no name in the original checkout shadows it.
-sys.path.insert(0, str(TESTS_DIR))
-from synthetic_data import make_prices  # noqa: E402
+sys.path.insert(0, str(TESTS_DIR.parent))
+from demo_data import make_prices  # noqa: E402
 
 
 def run_original(orig_repo: Path) -> dict:

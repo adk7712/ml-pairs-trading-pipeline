@@ -1,17 +1,17 @@
 import pandas as pd
 import numpy as np
 from typing import List, Dict, Any, Tuple
-from config import RISK_PER_TRADE, COMMISSION_BPS
+from config import RISK_PER_TRADE, COMMISSION_BPS, VOL_WINDOW
 
 # backtest a single pair using Cash and Share tracking with lazy hedging
 # executes trades at OPEN prices and subtracts transaction costs.
-def backtest(y_close: pd.Series, x_close: pd.Series, y_open: pd.Series, x_open: pd.Series, beta: pd.Series, signal: pd.Series, capital: float, risk_per_trade: float = RISK_PER_TRADE, commission_bps: float = COMMISSION_BPS) -> Tuple[pd.Series, pd.DataFrame]:
+def backtest(y_close: pd.Series, x_close: pd.Series, y_open: pd.Series, x_open: pd.Series, beta: pd.Series, signal: pd.Series, capital: float, risk_per_trade: float = RISK_PER_TRADE, commission_bps: float = COMMISSION_BPS, vol_window: int = VOL_WINDOW) -> Tuple[pd.Series, pd.DataFrame]:
     pnl: List[float] = []
     trades_list: List[Dict[str, Any]] = []
 
     # calc spread and volatility for sizing (using close prices)
     spread: pd.Series = y_close - beta * x_close
-    vol: pd.Series = spread.rolling(60).std()
+    vol: pd.Series = spread.rolling(vol_window).std()
 
     # portfolio state management
     shares_y: float = 0.0

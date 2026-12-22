@@ -164,6 +164,22 @@ def _pair_log(res: PipelineResults, pair: str) -> pd.DataFrame:
     return res.trade_log[res.trade_log["pair"] == pair].sort_values("date").reset_index(drop=True)
 
 
+def _signal_dates(index: pd.Index, exec_dates) -> list:
+    """Map trade-log dates to the bar whose z-score triggered the trade.
+
+    trade_log dates are execution days: the signal is read from the previous close
+    and filled at the open of the logged day. Plotting a marker on the logged day
+    would draw it one bar late, so use the preceding bar of the z-score index.
+    """
+    out = []
+    for t in exec_dates:
+        if t in index:
+            i = index.get_loc(t)
+            if i > 0:
+                out.append(index[i - 1])
+    return out
+
+
 def pair_zscore_fig(res: PipelineResults, pair: str) -> go.Figure:
     cfg = res.config
     z = _zscore(res, pair)
@@ -185,7 +201,7 @@ def pair_zscore_fig(res: PipelineResults, pair: str) -> go.Figure:
         for d, name, sym, col in ((ent[ent["position"] > 0], "Long entry", "triangle-up", TEAL),
                                   (ent[ent["position"] < 0], "Short entry", "triangle-down", ORANGE),
                                   (ext, "Exit", "circle", MUTED)):
-            dates = [t for t in d["date"] if t in z.index]
+            dates = _signal_dates(z.index, d["date"])
             fig.add_trace(go.Scatter(x=dates, y=z.loc[dates].values, mode="markers", name=name,
                                      marker=dict(symbol=sym, size=10, color=col,
                                                  line=dict(color="white", width=1))))

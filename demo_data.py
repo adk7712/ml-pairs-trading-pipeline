@@ -1,4 +1,5 @@
-"""Deterministic synthetic price data for pipeline equivalence tests.
+"""Deterministic synthetic price data: demo data for the app (when no price cache exists)
+and the fixture for the pipeline tests.
 
 Tickers are grouped into clusters that share a common stochastic trend
 (random walk factor). Each ticker's log price is ``beta_i * factor_g + u_i``

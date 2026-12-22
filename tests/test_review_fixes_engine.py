@@ -16,7 +16,7 @@ import pipeline
 import signals
 from config import StrategyConfig
 from signals import generate_signals, zscore
-from synthetic_data import make_prices
+from demo_data import make_prices
 
 
 def _old_signals(spread, window, entry_z, exit_z, half_life, stop_loss_z, stop_exit_factor):
@@ -139,3 +139,22 @@ def test_normal_run_has_finite_sharpe():
     res = pipeline.run_pipeline(StrategyConfig.default(), prices=(closes, opens))
     assert np.isfinite(res.metrics["sharpe"])
     assert not res.trade_log.empty
+
+
+def test_vol_window_is_configurable_and_default_unchanged():
+    import numpy as np, pandas as pd
+    from config import StrategyConfig
+    from backtest import backtest
+
+    assert StrategyConfig.default().vol_window == 60
+    rng = np.random.default_rng(0)
+    idx = pd.bdate_range("2022-01-03", periods=200)
+    y = pd.Series(100 + rng.normal(0, 1, 200).cumsum(), index=idx)
+    x = pd.Series(100 + rng.normal(0, 1, 200).cumsum(), index=idx)
+    beta = pd.Series(1.0, index=idx)
+    sig = pd.Series(0, index=idx); sig.iloc[100:120] = 1
+    a = backtest(y, x, y, x, beta, sig, 100_000.0)[0]
+    b = backtest(y, x, y, x, beta, sig, 100_000.0, vol_window=60)[0]
+    c = backtest(y, x, y, x, beta, sig, 100_000.0, vol_window=20)[0]
+    assert a.equals(b)
+    assert not a.equals(c)
