@@ -10,13 +10,11 @@ A robust quantitative trading framework that identifies and trades mean-revertin
 This pipeline moves beyond traditional sector-based pairing by using machine learning to uncover latent statistical relationships between assets.
 
 ### Key Metrics (Out-of-Sample)
-* **Sharpe Ratio**: 0.51
-* **Max Drawdown**: -1.82%
-* **Total PnL**: ~$1,000
+* **Sharpe Ratio**: 1.18
+* **Max Drawdown**: -0.46%
+* **Total PnL**: $1,618 (about 1.6% on $100,000 allocated across 5 pairs)
 
-> **Note: these figures are stale.** They were produced *before* a bug fix in the Hurst exponent filter: the old implementation returned NaN for every pair, so the Hurst step did not reject any pair. The numbers above must be re-run. Re-run `python main.py` to regenerate them.
->
-> **Interpretation:** the out-of-sample result is small relative to capital (about 1% over the window), and a Sharpe ratio estimated over a ~3 year window has a wide confidence interval, so it should not be read as strong evidence of an edge.
+> **Interpretation:** the out-of-sample result is small relative to capital (about 1.6% over the window, across 5 pairs and 598 active trading days), and a Sharpe ratio estimated over a ~3 year window has a wide confidence interval, so it should not be read as strong evidence of an edge.
 
 The following results represent the Out-of-Sample performance (Jan 2021 – Dec 2023; `END_DATE` 2024-01-01 is exclusive). To ensure the integrity of these metrics, the following strategy constraints were used:
 
