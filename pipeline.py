@@ -236,8 +236,8 @@ def run_pipeline(config: StrategyConfig, prices: Optional[Tuple[pd.DataFrame, pd
     running_max: pd.Series = equity_curve.cummax()
     drawdown: pd.Series = running_max - equity_curve
     max_drawdown_dollars: float = drawdown.max()
-    peak_equity: float = running_max.max()
-    max_drawdown_pct: float = max_drawdown_dollars / peak_equity if peak_equity > 0 else 0
+    # percentage drawdown is measured against the peak reached before each point
+    max_drawdown_pct: float = float((drawdown / running_max.where(running_max > 0)).max()) if (running_max > 0).any() else 0.0
 
     trade_log: pd.DataFrame = pd.concat(all_trades).reset_index(drop=True)
     funnel_df: pd.DataFrame = pd.DataFrame(funnel_stats)
@@ -247,7 +247,7 @@ def run_pipeline(config: StrategyConfig, prices: Optional[Tuple[pd.DataFrame, pd
         num_trades=("pnl", "count"),
         avg_pnl=("pnl", "mean")
     )
-    pair_summary["sharpe"] = pair_summary["total_pnl"] / (trade_log.groupby("pair")["pnl"].std() * np.sqrt(252))
+    pair_summary["sharpe"] = trade_log.groupby("pair")["pnl"].mean() / trade_log.groupby("pair")["pnl"].std() * np.sqrt(252)  # annualised mean/std of daily PnL on days with a position
     pair_summary["max_drawdown"] = trade_log.groupby("pair")["pnl"].apply(lambda x: (x.cumsum().cummax() - x.cumsum()).max())
     pair_summary = pair_summary.sort_values(by="total_pnl", ascending=False)
 
