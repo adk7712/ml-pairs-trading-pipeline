@@ -45,7 +45,7 @@ if data_access.get_use_demo() or label.startswith("DEMO"):
     banner("Demo mode: these are synthetic prices, not real market results.", "warn")
 
 ret = m["total_return_pct"]
-cols = st.columns(6)
+cols = list(st.columns(3)) + list(st.columns(3))  # two rows of three: stays readable on narrow screens
 with cols[0]:
     metric_card("Total return", fmt_pct(ret, 2, already_pct=True), "Total PnL as % of starting capital",
                 "good" if ret >= 0 else "bad")
@@ -76,15 +76,15 @@ with st.expander("About these numbers", expanded=False):
     elif math.isfinite(lo):
         st.info("The Sharpe interval excludes zero, though it ignores selection bias and untested costs.")
 
-st.plotly_chart(charts.equity_drawdown_fig(res), use_container_width=True)
+st.plotly_chart(charts.equity_drawdown_fig(res), use_container_width=True, theme=None)
 
 left, right = st.columns(2)
 with left:
     st.subheader("Daily PnL distribution")
-    st.plotly_chart(charts.pnl_hist_fig(res), use_container_width=True)
+    st.plotly_chart(charts.pnl_hist_fig(res), use_container_width=True, theme=None)
 with right:
     st.subheader("PnL by pair")
-    st.plotly_chart(charts.pnl_by_pair_fig(res), use_container_width=True)
+    st.plotly_chart(charts.pnl_by_pair_fig(res), use_container_width=True, theme=None)
 
 st.subheader("Per-pair summary")
 table = _pair_table(res, (data_access.get_use_demo(), res.config))
@@ -92,9 +92,9 @@ st.dataframe(
     table, hide_index=True, use_container_width=True,
     column_config={
         "pair": "Pair",
-        "total_pnl": st.column_config.NumberColumn("Total PnL ($)", format="$%.2f"),
+        "total_pnl": st.column_config.NumberColumn("Total PnL ($)", format="%.2f"),
         "round_trips": st.column_config.NumberColumn("Round trips"),
-        "avg_pnl_per_trip": st.column_config.NumberColumn("Avg PnL / trip ($)", format="$%.2f"),
+        "avg_pnl_per_trip": st.column_config.NumberColumn("Avg PnL / trip ($)", format="%.2f"),
     },
 )
 d1, d2, _ = st.columns([1, 1, 4])

@@ -16,19 +16,34 @@ ORANGE = "#B45309"
 INK = "#1F2933"
 MUTED = "#6B7280"
 GRID = "#E5E7EB"
+DARK = False  # set per run by app.ui.apply_theme()
+
+
+def set_dark(on: bool) -> None:
+    global DARK
+    DARK = bool(on)
+
+
+def _ink() -> str:
+    return "#E5E7EB" if DARK else INK
+
+
 CLUSTER_COLORS = [TEAL, ORANGE, "#2563EB", "#7C3AED", "#15803D", "#BE185D", "#6B7280", "#CA8A04"]
 
 
 def _style(fig: go.Figure, height: int = 380, **margin) -> go.Figure:
     m = dict(l=50, r=20, t=30, b=40)
     m.update(margin)
+    bg = "#161B22" if DARK else "white"
+    grid = "#2D333B" if DARK else GRID
     fig.update_layout(
-        template="plotly_white", paper_bgcolor="white", plot_bgcolor="white",
-        font=dict(color=INK, size=12), margin=m, height=height,
+        template="plotly_dark" if DARK else "plotly_white", paper_bgcolor=bg, plot_bgcolor=bg,
+        font=dict(color=_ink(), size=12), margin=m, height=height,
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
     )
-    fig.update_xaxes(showgrid=False, linecolor=GRID)
-    fig.update_yaxes(gridcolor=GRID, zeroline=False)
+    fig.update_xaxes(showgrid=False, linecolor=grid, tickfont=dict(color=_ink()), title_font=dict(color=_ink()))
+    fig.update_yaxes(gridcolor=grid, zeroline=False, tickfont=dict(color=_ink()), title_font=dict(color=_ink()))
+    fig.update_layout(legend_font_color=_ink())
     return fig
 
 
@@ -183,7 +198,7 @@ def _signal_dates(index: pd.Index, exec_dates) -> list:
 def pair_zscore_fig(res: PipelineResults, pair: str) -> go.Figure:
     cfg = res.config
     z = _zscore(res, pair)
-    fig = go.Figure(go.Scatter(x=z.index, y=z.values, name="Z-score", line=dict(color=INK, width=1.2)))
+    fig = go.Figure(go.Scatter(x=z.index, y=z.values, name="Z-score", line=dict(color=_ink(), width=1.2)))
     for lvl, color, nm in ((cfg.entry_z, ORANGE, "Entry"), (cfg.exit_z, TEAL, "Exit"),
                            (cfg.stop_loss_z_threshold, "#B91C1C", "Stop")):
         for sgn in (1, -1):

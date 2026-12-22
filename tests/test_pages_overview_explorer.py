@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT))
 
 def _run(page):
     at = AppTest.from_file(str(ROOT / "app" / "views" / page), default_timeout=180)
+    at.query_params["dev"] = "1"  # the demo switch is only available in dev mode
     at.session_state["use_demo"] = True
     at.run()
     return at

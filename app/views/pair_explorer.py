@@ -66,9 +66,9 @@ with c[3]:
     metric_card("Total PnL", fmt_money(stats["total_pnl"]), None, "good" if stats["total_pnl"] >= 0 else "bad")
 
 st.subheader("Prices (normalised)")
-st.plotly_chart(charts.pair_prices_fig(res, pair), use_container_width=True)
+st.plotly_chart(charts.pair_prices_fig(res, pair), use_container_width=True, theme=None)
 st.subheader("Spread z-score and trades")
-st.plotly_chart(charts.pair_zscore_fig(res, pair), use_container_width=True)
+st.plotly_chart(charts.pair_zscore_fig(res, pair), use_container_width=True, theme=None)
 
 st.subheader("Trades")
 trades = charts.pair_trades_table(res, pair)
@@ -82,7 +82,7 @@ else:
             "exit_date": st.column_config.DateColumn("Exit"),
             "side": "Side",
             "days_held": st.column_config.NumberColumn("Days held"),
-            "pnl": st.column_config.NumberColumn("PnL ($)", format="$%.2f"),
+            "pnl": st.column_config.NumberColumn("PnL ($)", format="%.2f"),
         },
     )
     st.download_button("Download trades (CSV)", trades.to_csv(index=False).encode(),

@@ -51,6 +51,12 @@ def cache_exists() -> bool:
     return CACHE_PATH.exists()
 
 
+def show_demo_toggle() -> bool:
+    """The synthetic-data switch is for development: hidden on the public app unless the price cache
+    is missing (demo is then the only data) or the page is opened with ?dev=1."""
+    return (not cache_exists()) or st.query_params.get("dev") == "1"
+
+
 @st.cache_data(show_spinner=False)
 def _demo_prices() -> Tuple[pd.DataFrame, pd.DataFrame]:
     from demo_data import make_prices
@@ -148,7 +154,8 @@ def set_config(config: StrategyConfig) -> None:
 
 def get_use_demo() -> bool:
     # With no price cache, default to demo data so a fresh deployment never tries Yahoo.
-    return bool(st.session_state.setdefault("use_demo", not cache_exists()))
+    use_demo = bool(st.session_state.setdefault("use_demo", not cache_exists()))
+    return use_demo and show_demo_toggle()  # a hidden toggle can never leave demo data switched on
 
 
 def source_label() -> str:
@@ -170,11 +177,12 @@ def load_results_or_stop(progress: Optional[Callable[[str, float], None]] = None
         return get_results(get_config(), get_use_demo(), progress)
     except DataUnavailable as exc:
         st.error(str(exc))
-        st.info("Switch on 'Use synthetic demo data' in the sidebar to explore the app offline.")
+        if show_demo_toggle():
+            st.info("Switch on 'Use synthetic demo data' in the sidebar to explore the app offline.")
         st.stop()
     except PipelineEmpty as exc:
         st.warning(str(exc))
-        st.info("Adjust the strategy parameters in the Strategy lab, or switch on demo data in the sidebar.")
+        st.info("Adjust the strategy parameters in the Strategy lab.")
         st.stop()
     except Exception as exc:  # noqa: BLE001 - safety net: never show a raw traceback
         show_unexpected_error(exc)

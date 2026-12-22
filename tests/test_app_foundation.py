@@ -75,6 +75,7 @@ def test_app_runs():
     from streamlit.testing.v1 import AppTest
 
     at = AppTest.from_file(str(ROOT / "app" / "streamlit_app.py"), default_timeout=120)
+    at.query_params["dev"] = "1"  # the demo switch is only available in dev mode
     at.session_state["use_demo"] = True
     at.run()
     assert not at.exception
