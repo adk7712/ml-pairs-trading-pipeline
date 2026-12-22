@@ -66,7 +66,7 @@ Detailed view of entry/exit signals, Bollinger Band thresholds, and Z-score beha
 Cumulative equity curve and drawdown profile for the out-of-sample period.
 ![Equity Curve](assets/equity_curve.png)
 
-Portfolio performance was dragged down by the `AVGO-GOOGL` pair, as can be seen below:
+All five traded pairs were profitable, led by `HD-ORCL` ($602) and `MA-ORCL` ($495); `ORCL-V` contributed least ($99):
 ![PnL by pair](assets/pnl_by_pair.png)
 
 ---
