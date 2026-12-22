@@ -18,7 +18,7 @@ GOLDEN_DIR = TESTS_DIR / "golden"
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(TESTS_DIR))
 
-from synthetic_data import make_prices  # noqa: E402
+from demo_data import make_prices  # noqa: E402
 from config import StrategyConfig  # noqa: E402
 from pipeline import run_pipeline  # noqa: E402
 

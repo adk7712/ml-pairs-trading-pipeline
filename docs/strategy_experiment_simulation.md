@@ -152,7 +152,7 @@ Discrimination (probability that a random truly-cointegrated pair has a LOWER va
 * **Breaking regime changes the backtest very little.** V0 Sharpe is -0.04 (stable) vs -0.03 (breaking); PnL from pairs that broke in 2021 is on average slightly positive under V0 (52 ± 374 dollars). In this setup the strategy's stop rules and entry/exit logic dominate; the loss of the relationship did not show up as extra losses at this sample size.
 * **Even truly cointegrated pairs earn close to nothing when traded by the current rules** (V0: 22 ± 499 dollars per run from truth pairs, -43 ± 521 from others). The strategy as simulated has essentially no measurable edge for any variant, so none of the variants can show a large improvement here.
 * **V4 (warm start)** raises active days from 617 to 728 as expected (it removes the 120-ish bar blank at the start of the out-of-sample period) with a slightly negative, within-noise paired Sharpe (-0.03 ± 0.03).
-* On the repository's own synthetic demo data (`tests/synthetic_data.make_prices`, one run, not part of the simulation experiment) the ranking is different: V0 Sharpe 0.89, V3 1.46, V1 0.48, V2 -0.52, V5 -1.12. That data was built so that the current filters accept many pairs; a single run carries no statistical weight.
+* On the repository's own synthetic demo data (`demo_data.make_prices`, one run, not part of the simulation experiment) the ranking is different: V0 Sharpe 0.89, V3 1.46, V1 0.48, V2 -0.52, V5 -1.12. That data was built so that the current filters accept many pairs; a single run carries no statistical weight.
 
 ## 6. Limits
 

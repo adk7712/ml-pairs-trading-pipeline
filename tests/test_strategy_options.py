@@ -9,7 +9,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from synthetic_data import make_prices  # noqa: E402
+from demo_data import make_prices  # noqa: E402
 
 from config import StrategyConfig  # noqa: E402
 from pair_selection import benjamini_hochberg, find_pairs, find_pairs_with_pvalues  # noqa: E402
