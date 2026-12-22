@@ -1,5 +1,7 @@
 # Adaptive-Equity-StatArb: A Machine Learning & Cointegration Pipeline
 
+[![tests](https://github.com/adk7712/ml-pairs-trading-pipeline/actions/workflows/tests.yml/badge.svg)](https://github.com/adk7712/ml-pairs-trading-pipeline/actions/workflows/tests.yml)
+
 A robust quantitative trading framework that identifies and trades mean-reverting asset pairs using Unsupervised Learning (PCA & K-Means clustering) and multi-stage statistical filtering with a solid backtesting engine for trade simulation.
 
 ## Performance Overview
