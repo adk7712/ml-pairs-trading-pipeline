@@ -13,7 +13,7 @@ import streamlit as st  # noqa: E402
 
 from app import charts  # noqa: E402
 from app.data_access import (  # noqa: E402
-    DataUnavailable, PipelineEmpty, get_config, get_results, get_use_demo, set_config,
+    DataUnavailable, PipelineEmpty, get_config, get_results, get_use_demo, set_config, show_demo_toggle,
     show_unexpected_error,
 )
 from app.ui import ORANGE, TEAL, banner, fmt_money, fmt_pct  # noqa: E402
@@ -97,7 +97,8 @@ def _run(cfg: StrategyConfig):
             status.update(label="Price data unavailable", state="error")
             bar.empty()
             st.error(str(exc))
-            st.info("Switch on 'Use synthetic demo data' in the sidebar to explore the app offline.")
+            if show_demo_toggle():
+                st.info("Switch on 'Use synthetic demo data' in the sidebar to explore the app offline.")
             return None
         except PipelineEmpty as exc:
             status.update(label="No tradable pairs at these settings", state="error")
@@ -214,4 +215,4 @@ else:
     if latest.config == base.config:
         banner("Your settings equal the defaults, so A and B are identical.", "info")
     st.dataframe(comparison_table(base, latest), hide_index=True, width="stretch")
-    st.plotly_chart(equity_overlay_fig(base, latest), width="stretch")
+    st.plotly_chart(equity_overlay_fig(base, latest), width="stretch", theme=None)

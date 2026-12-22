@@ -60,6 +60,7 @@ def test_unexpected_error_shows_friendly_message(monkeypatch):
 
     monkeypatch.setattr(data_access, "get_results", boom)
     at = AppTest.from_file(str(ROOT / "app" / "views" / "overview.py"), default_timeout=60)
+    at.query_params["dev"] = "1"  # the demo switch is only available in dev mode
     at.session_state["use_demo"] = True
     at.run()
     assert not at.exception
@@ -69,6 +70,7 @@ def test_unexpected_error_shows_friendly_message(monkeypatch):
 
 def test_lab_results_dropped_when_source_changes():
     at = AppTest.from_file(str(ROOT / "app" / "views" / "strategy_lab.py"), default_timeout=240)
+    at.query_params["dev"] = "1"  # the demo switch is only available in dev mode
     at.session_state["use_demo"] = True
     at.run()
     at.slider(key="lab_entry_z").set_value(2.5)
@@ -89,3 +91,19 @@ def test_signal_dates_use_previous_bar():
     assert charts._signal_dates(idx, [idx[2], idx[4]]) == [idx[1], idx[3]]
     # first bar has no earlier signal bar; unknown dates are skipped
     assert charts._signal_dates(idx, [idx[0], pd.Timestamp("2030-01-01")]) == []
+
+
+def test_demo_toggle_hidden_on_public_app_but_available_in_dev_mode():
+    from streamlit.testing.v1 import AppTest
+
+    from app import data_access
+
+    assert data_access.cache_exists()
+    at = AppTest.from_file(str(Path(data_access.ROOT) / "app" / "streamlit_app.py"), default_timeout=120)
+    at.run()
+    assert not at.exception
+    assert not [t for t in at.sidebar.toggle if t.key == "use_demo"]
+    at = AppTest.from_file(str(Path(data_access.ROOT) / "app" / "streamlit_app.py"), default_timeout=120)
+    at.query_params["dev"] = "1"
+    at.run()
+    assert [t for t in at.sidebar.toggle if t.key == "use_demo"]

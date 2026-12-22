@@ -73,17 +73,18 @@ else:
 left, right = st.columns(2)
 with left:
     st.subheader("Clusters (PCA view)")
-    st.plotly_chart(charts.cluster_scatter_fig(res), width="stretch")
+    st.plotly_chart(charts.cluster_scatter_fig(res), width="stretch", theme=None)
 with right:
     st.subheader("Selection funnel")
-    st.plotly_chart(charts.funnel_fig(res), width="stretch")
+    st.plotly_chart(charts.funnel_fig(res), width="stretch", theme=None)
     counts = charts.funnel_counts(res)
     st.caption(" | ".join(f"{label}: {n}" for label, n in counts))
 
 st.subheader("Cluster membership")
 st.dataframe(cluster_table(res), hide_index=True, width="stretch")
 
-st.subheader("Rejected pairs")
+st.subheader("Rejected after the cointegration step")
+st.caption("Pairs that passed the cointegration test but failed the half-life or Hurst filters. Pairs that failed cointegration are not listed.")
 rej = charts.rejected_pairs_table(res)
 if rej.empty:
     st.info(

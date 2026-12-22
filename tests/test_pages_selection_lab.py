@@ -12,6 +12,7 @@ TIMEOUT = 240
 
 def _at(page):
     at = AppTest.from_file(str(ROOT / "app" / "views" / page), default_timeout=TIMEOUT)
+    at.query_params["dev"] = "1"  # the demo switch is only available in dev mode
     at.session_state["use_demo"] = True
     return at
 

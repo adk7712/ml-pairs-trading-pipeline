@@ -5,7 +5,7 @@ from typing import Optional
 
 import streamlit as st
 
-from app import data_access
+from app import charts, data_access
 
 TEAL = "#0B6E6E"
 ORANGE = "#B45309"
@@ -19,9 +19,15 @@ _TONES = {"good": GREEN, "bad": RED, "warn": ORANGE, "accent": TEAL, None: INK}
 
 
 def apply_theme() -> None:
-    st.markdown(
-        f"""
+    dark = bool(st.session_state.get("dark_mode", False))
+    charts.set_dark(dark)
+    # Streamlit's own top bar is hidden; the sidebar open/close control stays reachable.
+    css = f"""
 <style>
+header[data-testid="stHeader"] {{ background: transparent; }}
+[data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"],
+#MainMenu, footer {{ display: none !important; visibility: hidden; }}
+.block-container {{ padding-top: 2rem; }}
 .stApp {{ background: {BG}; color: {INK}; }}
 h1, h2, h3 {{ color: {INK}; letter-spacing: -0.01em; }}
 section[data-testid="stSidebar"] {{ background: #FFFFFF; border-right: 1px solid #E5E7EB; }}
@@ -34,9 +40,31 @@ section[data-testid="stSidebar"] {{ background: #FFFFFF; border-right: 1px solid
 .mp-banner.warn {{ background: #FDF1E3; border-left: 4px solid {ORANGE}; }}
 .mp-banner.error {{ background: #FBE9E9; border-left: 4px solid {RED}; }}
 </style>
-""",
-        unsafe_allow_html=True,
-    )
+"""
+    if dark:
+        css += """
+<style>
+.stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] { background: #0E1117 !important; color: #E5E7EB !important; }
+.stApp p, .stApp li, .stApp span, .stApp label, .stApp div, .stApp h1, .stApp h2, .stApp h3, .stApp h4,
+.stApp [data-testid="stMarkdownContainer"], .stApp [data-testid="stCaptionContainer"] { color: #E5E7EB; }
+section[data-testid="stSidebar"] { background: #161B22 !important; border-right: 1px solid #2D333B !important; }
+.mp-card { background: #161B22; border-color: #2D333B; box-shadow: none; }
+.mp-card .value[data-tone="none"] { color: #E5E7EB !important; }
+[data-testid="stAlert"] { background: #161B22 !important; border: 1px solid #2D333B; }
+[data-testid="stAlert"] * { color: #E5E7EB !important; }
+.stButton > button:not([kind="primary"]), .stDownloadButton > button { color: #E5E7EB !important; background: #161B22 !important; }
+.mp-card .label { color: #9CA3AF; }
+.mp-banner.info { background: #12302F; }
+.mp-banner.warn { background: #3A2A14; }
+.mp-banner.error { background: #3A1A1A; }
+[data-testid="stExpander"] details, [data-testid="stExpander"] summary { background: #161B22 !important; border-color: #2D333B !important; }
+[data-testid="stDataFrame"], [data-testid="stTable"] { color-scheme: dark; }
+.stButton > button, .stDownloadButton > button { background: #161B22; border-color: #2D333B; }
+[data-baseweb="select"] div, [data-baseweb="input"] div { background-color: #161B22 !important; color: #E5E7EB !important; }
+[data-baseweb="select"] svg { fill: #E5E7EB; }
+</style>
+"""
+    st.markdown(css, unsafe_allow_html=True)
 
 
 def fmt_money(x: float, decimals: int = 0) -> str:
@@ -56,7 +84,7 @@ def metric_card(label: str, value: str, help: Optional[str] = None, tone: Option
     title = f' title="{help}"' if help else ""
     st.markdown(
         f'<div class="mp-card"{title}><div class="label">{label}</div>'
-        f'<div class="value" style="color:{color}">{value}</div></div>',
+        f'<div class="value" data-tone="{tone or 'none'}" style="color:{color}">{value}</div></div>',
         unsafe_allow_html=True,
     )
 
@@ -70,8 +98,10 @@ def banner(text: str, kind: str = "info") -> None:
 def render_sidebar() -> None:
     with st.sidebar:
         st.markdown("### Pairs trading")
+        st.toggle("Dark mode", key="dark_mode")
         data_access.get_use_demo()  # ensure default
-        st.toggle("Use synthetic demo data", key="use_demo")
+        if data_access.show_demo_toggle():
+            st.toggle("Use synthetic demo data", key="use_demo")
         st.caption(f"Data source: {data_access.source_label()}")
         if not data_access.cache_exists():
             if st.session_state.get("use_demo"):
