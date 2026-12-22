@@ -79,3 +79,13 @@ def test_lab_results_dropped_when_source_changes():
     at.run()
     assert not at.dataframe
     assert any("No run yet" in i.value for i in at.info)
+
+
+def test_signal_dates_use_previous_bar():
+    import pandas as pd
+    from app import charts
+
+    idx = pd.date_range("2022-01-03", periods=5, freq="B")
+    assert charts._signal_dates(idx, [idx[2], idx[4]]) == [idx[1], idx[3]]
+    # first bar has no earlier signal bar; unknown dates are skipped
+    assert charts._signal_dates(idx, [idx[0], pd.Timestamp("2030-01-01")]) == []

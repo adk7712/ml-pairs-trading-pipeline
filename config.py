@@ -23,6 +23,7 @@ STOCK_TICKERS = [
 # ROLLING WINDOWS
 ROLLING_BETA = 60
 ZSCORE_WINDOW = 60
+VOL_WINDOW = 60  # rolling window of the spread std used for position sizing
 
 # SIGNAL THRESHOLDS
 ENTRY_Z = 2.0
@@ -62,6 +63,7 @@ class StrategyConfig:
     tickers: Tuple[str, ...] = tuple(STOCK_TICKERS)
     rolling_beta: int = ROLLING_BETA
     zscore_window: int = ZSCORE_WINDOW
+    vol_window: int = VOL_WINDOW
     entry_z: float = ENTRY_Z
     exit_z: float = EXIT_Z
     capital: float = CAPITAL

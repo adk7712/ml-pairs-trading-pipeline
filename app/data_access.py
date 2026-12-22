@@ -53,7 +53,7 @@ def cache_exists() -> bool:
 
 @st.cache_data(show_spinner=False)
 def _demo_prices() -> Tuple[pd.DataFrame, pd.DataFrame]:
-    from tests.synthetic_data import make_prices
+    from demo_data import make_prices
 
     return make_prices()
 

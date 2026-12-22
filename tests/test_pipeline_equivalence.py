@@ -17,7 +17,7 @@ GOLDEN_DIR = TESTS_DIR / "golden"
 
 # Make the sibling fixture importable regardless of pytest's rootdir/import mode.
 sys.path.insert(0, str(TESTS_DIR))
-from synthetic_data import make_prices  # noqa: E402
+from demo_data import make_prices  # noqa: E402
 
 EXPECTED_STAGES = ["load", "cluster", "pairs", "backtest", "done"]
 METRIC_KEYS = ["sharpe", "max_drawdown_pct", "total_pnl", "active_days"]

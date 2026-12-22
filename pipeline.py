@@ -110,7 +110,7 @@ def _run_backtests(all_passed_pairs: List[Tuple[Tuple[str, str], Any]], prices_o
     if config.warm_start and closes_full is not None and opens_full is not None and len(prices_out):
         oos_start = prices_out.index[0]
         n_pre = int((closes_full.index < oos_start).sum())
-        warm_n = min(n_pre, config.rolling_beta + max(config.zscore_window, 60) + 1)
+        warm_n = min(n_pre, config.rolling_beta + max(config.zscore_window, config.vol_window) + 1)
         if warm_n:
             ext_closes = closes_full.iloc[n_pre - warm_n: n_pre + len(prices_out)]
             ext_opens = opens_full.reindex(ext_closes.index)
@@ -142,7 +142,7 @@ def _run_backtests(all_passed_pairs: List[Tuple[Tuple[str, str], Any]], prices_o
 
         pnl, trades = backtest(
             y_out, x_out, y_out_open, x_out_open, beta_out, signal, allocated_capital,
-            risk_per_trade=config.risk_per_trade, commission_bps=config.commission_bps
+            risk_per_trade=config.risk_per_trade, commission_bps=config.commission_bps, vol_window=config.vol_window
         )
 
         if warm_n:

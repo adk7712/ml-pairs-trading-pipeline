@@ -79,7 +79,7 @@ def test_never_nan():
 def test_pipeline_rejects_pair_with_unavailable_hurst(monkeypatch):
     import pipeline
     from config import StrategyConfig
-    from synthetic_data import make_prices
+    from demo_data import make_prices
 
     cfg = StrategyConfig.default()
     base = pipeline.run_pipeline(cfg, prices=make_prices())
