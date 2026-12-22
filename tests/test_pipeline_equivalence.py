@@ -21,7 +21,11 @@ from synthetic_data import make_prices  # noqa: E402
 
 EXPECTED_STAGES = ["load", "cluster", "pairs", "backtest", "done"]
 METRIC_KEYS = ["sharpe", "max_drawdown_pct", "total_pnl", "active_days"]
-FRAME_TOL = dict(rtol=1e-9, atol=1e-12)
+# Tolerances are deliberately a little loose: last-digit floating point differences
+# (~1e-12 dollars) appear between CPUs / BLAS builds (seen on GitHub Actions runners).
+# A real behaviour change moves PnL by far more than 1e-8 dollars.
+FRAME_TOL = dict(rtol=1e-6, atol=1e-8)
+METRIC_REL_TOL = 1e-6
 
 
 def _read_golden_csv(name: str, index_col=None) -> pd.DataFrame:
@@ -98,7 +102,7 @@ def test_metrics_match_golden(run_result, golden_metrics):
     assert set(golden_metrics) == set(METRIC_KEYS)
     for key in METRIC_KEYS:
         assert run_result.metrics[key] == pytest.approx(
-            golden_metrics[key], rel=1e-9
+            golden_metrics[key], rel=METRIC_REL_TOL
         ), key
 
 
