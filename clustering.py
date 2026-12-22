@@ -7,7 +7,7 @@ from config import PCA_VARIANCE_THRESHOLD
 
 # cluster stocks based on PCA of the correlation matrix of returns.
 # dynamically determines n_components based on explained variance ratio.
-def cluster_assets(prices: pd.DataFrame, n_clusters: int = 6) -> Dict[Any, List[str]]:
+def cluster_assets(prices: pd.DataFrame, n_clusters: int = 6, pca_variance_threshold: float = PCA_VARIANCE_THRESHOLD) -> Dict[Any, List[str]]:
 
     # calc daily returns and drop any nan values
     returns: pd.DataFrame = prices.pct_change().dropna()
@@ -29,7 +29,7 @@ def cluster_assets(prices: pd.DataFrame, n_clusters: int = 6) -> Dict[Any, List[
 
     # find smallest number of components whose cumulative explained variance
     # meets or exceeds the PCA_VARIANCE_THRESHOLD
-    n_components_optimal: int = np.where(cumulative_variance_ratio >= PCA_VARIANCE_THRESHOLD)[0]
+    n_components_optimal: int = np.where(cumulative_variance_ratio >= pca_variance_threshold)[0]
 
     if n_components_optimal.size > 0:
         # add 1 because np.where returns 0 based indices, and we want the count of components

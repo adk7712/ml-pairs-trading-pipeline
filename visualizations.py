@@ -8,6 +8,12 @@ from typing import List, Dict, Any
 
 plt.style.use('seaborn-v0_8-whitegrid')
 
+
+def _ensure_parent_dir(path: str) -> None:
+    parent = os.path.dirname(path)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+
 # plot and save the equity curve and drawdowns
 def plot_equity_curve(portfolio: pd.Series, capital: float, output_path: str = "reports/equity_curve.png"):
     equity_curve: pd.Series = capital + portfolio.cumsum()
@@ -31,6 +37,7 @@ def plot_equity_curve(portfolio: pd.Series, capital: float, output_path: str = "
     ax2.grid(True)
 
     plt.tight_layout()
+    _ensure_parent_dir(output_path)
     plt.savefig(output_path)
     plt.close()
 
@@ -43,6 +50,7 @@ def plot_daily_pnl_histogram(portfolio: pd.Series, output_path: str = "reports/d
     plt.xlabel('Daily PnL ($)')
     plt.ylabel('Frequency')
     plt.grid(True)
+    _ensure_parent_dir(output_path)
     plt.savefig(output_path)
     plt.close()
 
@@ -61,6 +69,7 @@ def plot_pnl_by_pair(pair_summary: pd.DataFrame, output_path: str = "reports/pnl
     plt.ylabel('Pair')
     plt.grid(axis='x')
     plt.tight_layout()
+    _ensure_parent_dir(output_path)
     plt.savefig(output_path)
     plt.close()
 
@@ -78,6 +87,7 @@ def plot_sharpe_by_pair(pair_summary: pd.DataFrame, output_path: str = "reports/
     plt.ylabel('Pair')
     plt.grid(axis='x')
     plt.tight_layout()
+    _ensure_parent_dir(output_path)
     plt.savefig(output_path)
     plt.close()
 
@@ -95,6 +105,7 @@ def plot_half_life_distribution(funnel_df: pd.DataFrame, output_path: str = "rep
     plt.ylabel('Frequency')
     plt.legend()
     plt.grid(True)
+    _ensure_parent_dir(output_path)
     plt.savefig(output_path)
     plt.close()
 
@@ -129,6 +140,7 @@ def plot_pair_funnel(funnel_df: pd.DataFrame, output_path: str = "reports/pair_f
 
     plt.grid(axis='y', linestyle='--')
     plt.tight_layout()
+    _ensure_parent_dir(output_path)
     plt.savefig(output_path)
     plt.close()
 
@@ -240,5 +252,6 @@ def plot_clusters(pca_df: pd.DataFrame, clusters: Dict[Any, List[str]], output_p
 
     plt.grid(True)
     plt.tight_layout()
+    _ensure_parent_dir(output_path)
     plt.savefig(output_path)
     plt.close()
