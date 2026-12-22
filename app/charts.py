@@ -234,16 +234,18 @@ def pair_trades_table(res: PipelineResults, pair: str) -> pd.DataFrame:
     next row whose position differs. PnL is the sum of the daily pnl of the rows
     from the entry row up to and including the exit row. A trade still open at
     the end of the data is closed at the last row. Columns: entry_date,
-    exit_date, side ('Long'/'Short' spread), days_held (calendar), pnl.
+    exit_date, side ('Long'/'Short' spread), days_held (calendar), pnl, exit_reason
+    ('Signal' for a normal exit, 'End of data' for a trade closed only because the
+    data ended; labelling only, it changes no trade or result).
     """
     log = _pair_log(res, pair)
-    cols = ["entry_date", "exit_date", "side", "days_held", "pnl"]
+    cols = ["entry_date", "exit_date", "side", "days_held", "pnl", "exit_reason"]
     trips, cur = [], None
     for _, r in log.iterrows():
         pos = int(r["position"])
         if cur is not None and pos != cur["pos"]:
             cur["pnl"] += r["pnl"]
-            trips.append((cur["entry"], r["date"], cur["pos"], cur["pnl"]))
+            trips.append((cur["entry"], r["date"], cur["pos"], cur["pnl"], "Signal"))
             cur = None
             if pos != 0:
                 cur = {"entry": r["date"], "pos": pos, "pnl": 0.0}
@@ -254,10 +256,10 @@ def pair_trades_table(res: PipelineResults, pair: str) -> pd.DataFrame:
             continue
         cur["pnl"] += r["pnl"]
     if cur is not None:
-        trips.append((cur["entry"], log["date"].iloc[-1], cur["pos"], cur["pnl"]))
+        trips.append((cur["entry"], log["date"].iloc[-1], cur["pos"], cur["pnl"], "End of data"))
     df = pd.DataFrame(
         [{"entry_date": e, "exit_date": x, "side": "Long" if p > 0 else "Short",
-          "days_held": (x - e).days, "pnl": v} for e, x, p, v in trips], columns=cols)
+          "days_held": (x - e).days, "pnl": v, "exit_reason": why} for e, x, p, v, why in trips], columns=cols)
     return df
 
 
