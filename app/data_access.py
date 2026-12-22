@@ -13,7 +13,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from config import StrategyConfig  # noqa: E402
-from pipeline import PipelineResults, run_pipeline  # noqa: E402
+from pipeline import NoPriceDataError, PipelineResults, run_pipeline  # noqa: E402
 
 CACHE_PATH = ROOT / "data" / "prices_cache.parquet"
 REAL_LABEL = "Yahoo Finance (cached)"
@@ -112,6 +112,9 @@ def _cached_results(config: StrategyConfig, use_demo: bool) -> PipelineResults:
     closes, opens, _ = get_prices(use_demo)
     try:
         return run_pipeline(config, prices=(closes, opens))
+    except NoPriceDataError as exc:
+        # must come before the RuntimeError branch: NoPriceDataError is a RuntimeError
+        raise DataUnavailable(str(exc)) from exc
     except RuntimeError as exc:
         raise PipelineEmpty(
             f"{exc} Try relaxing the filters (e.g. a higher Hurst limit or p-value)."

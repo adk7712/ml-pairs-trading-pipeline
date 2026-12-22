@@ -61,7 +61,7 @@ VARIANTS: Dict[str, Tuple[str, StrategyConfig]] = {
                                    max_hurst_exponent=0.40, warm_start=True)),
 }
 REGIMES = ("stable", "breaking")
-DEFAULT_CACHE = Path("/tmp/claude-0/s/595396630264/scratchpad/exp_cache")
+DEFAULT_CACHE = Path(__file__).resolve().parents[1] / ".cache" / "strategy_experiment"
 
 
 def pair_name(p: Sequence[str]) -> str:

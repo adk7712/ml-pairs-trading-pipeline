@@ -8,8 +8,8 @@ with the old buggy behaviour.
 
 Usage (from anywhere):
 
-    git -C /home/user/ml-pairs-trading-pipeline worktree add --detach /tmp/orig_wt c6524fb
-    python tests/make_golden.py /tmp/orig_wt
+    git -C <repo> worktree add --detach <tmp>/orig_wt c6524fb
+    python tests/make_golden.py <tmp>/orig_wt
 
 The first argument is a checkout of the original commit c6524fb. The original
 code is imported from that checkout only; nothing is written into it. The

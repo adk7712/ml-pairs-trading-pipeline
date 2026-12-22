@@ -23,6 +23,9 @@ ENV/
 # --- Reports & Visualizations ---
 reports/
 
+# --- Local caches (e.g. scripts/compare_strategies.py results) ---
+.cache/
+
 # --- Environment Variables ---
 .env
 

@@ -1,4 +1,5 @@
 import os
+import sys
 
 import pandas as pd
 
@@ -38,7 +39,11 @@ def _write_reports(results: PipelineResults) -> None:
 
 def main() -> None:
     config = StrategyConfig.default()
-    results = run_pipeline(config, progress=_print_progress)
+    try:
+        results = run_pipeline(config, progress=_print_progress)
+    except RuntimeError as exc:  # NoPriceDataError, "No pairs passed...", "No trades generated..."
+        print(f"ERROR: {exc}", file=sys.stderr)
+        sys.exit(1)
 
     n_pairs = len(results.passed_pairs)
     print(f"Allocated ${config.capital / n_pairs:,.2f} per pair across {n_pairs} pairs.")

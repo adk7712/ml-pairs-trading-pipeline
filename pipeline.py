@@ -158,6 +158,10 @@ def _run_backtests(all_passed_pairs: List[Tuple[Tuple[str, str], Any]], prices_o
             all_trades.append(trades)
 
 
+class NoPriceDataError(RuntimeError):
+    """The price download (or preloaded price data) is empty."""
+
+
 def run_pipeline(config: StrategyConfig, prices: Optional[Tuple[pd.DataFrame, pd.DataFrame]] = None, progress: Optional[ProgressFn] = None) -> PipelineResults:
     """
     Runs the full pairs-trading pipeline. Pure computation: no printing, plotting or file output.
@@ -173,6 +177,11 @@ def run_pipeline(config: StrategyConfig, prices: Optional[Tuple[pd.DataFrame, pd
         closes, opens = load_prices(list(config.tickers), config.start_date, config.end_date)
     else:
         closes, opens = prices
+    if closes is None or closes.empty or len(closes.columns) == 0:
+        raise NoPriceDataError(
+            "No price data available. The download returned nothing (check your internet connection, "
+            "or build a cache with scripts/build_price_cache.py)."
+        )
     prices_in = closes.loc[:config.in_sample_end]
     prices_out = closes.loc[config.out_of_sample_start:]
     opens_out = opens.loc[config.out_of_sample_start:]
