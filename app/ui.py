@@ -21,11 +21,12 @@ _TONES = {"good": GREEN, "bad": RED, "warn": ORANGE, "accent": TEAL, None: INK}
 def apply_theme() -> None:
     dark = bool(st.session_state.get("dark_mode", False))
     charts.set_dark(dark)
-    # Streamlit's own top bar is hidden; the sidebar open/close control stays reachable.
+    # Streamlit's own top bar is hidden; only the sidebar open button inside it stays (phones start with the sidebar closed).
     css = f"""
 <style>
 header[data-testid="stHeader"] {{ background: transparent; }}
-[data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"],
+[data-testid="stToolbarActions"], [data-testid="stAppDeployButton"], [data-testid="stMainMenu"],
+[data-testid="stDecoration"], [data-testid="stStatusWidget"],
 #MainMenu, footer {{ display: none !important; visibility: hidden; }}
 .block-container {{ padding-top: 2rem; }}
 .stApp {{ background: {BG}; color: {INK}; }}
