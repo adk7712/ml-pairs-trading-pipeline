@@ -136,7 +136,7 @@ def equity_overlay_fig(a, b) -> go.Figure:
     fig.add_trace(go.Scatter(x=a.equity.index, y=a.equity.values, name="A: defaults", line=dict(color=TEAL, width=2)))
     fig.add_trace(go.Scatter(x=b.equity.index, y=b.equity.values, name="B: your settings",
                              line=dict(color=ORANGE, width=2)))
-    fig.update_layout(height=300, margin=dict(l=10, r=10, t=60, b=10), paper_bgcolor="white", plot_bgcolor="white",
+    fig.update_layout(height=320, margin=dict(l=60, r=10, t=60, b=40), paper_bgcolor="white", plot_bgcolor="white",
                       yaxis_title="Portfolio value ($)", legend=dict(orientation="h", y=1.0, x=1.0, xanchor="right", yanchor="bottom"),
                       title=dict(text="Equity curve: A vs B", font=dict(size=14)))
     fig.update_yaxes(gridcolor="#E5E7EB")
