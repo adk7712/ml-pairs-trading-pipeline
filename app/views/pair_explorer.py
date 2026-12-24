@@ -83,7 +83,13 @@ else:
             "side": "Side",
             "days_held": st.column_config.NumberColumn("Days held"),
             "pnl": st.column_config.NumberColumn("PnL ($)", format="%.2f"),
+            "exit_reason": st.column_config.TextColumn(
+                "Exit", help="'End of data' means the trade was still open on the last day of data and is counted "
+                             "as closed there. 'Signal' is a normal exit."),
         },
     )
+    if (trades["exit_reason"] == "End of data").any():
+        st.caption("A trade marked 'End of data' was still open on the last day of the data; it is counted as "
+                   "closed that day, not by an exit signal.")
     st.download_button("Download trades (CSV)", trades.to_csv(index=False).encode(),
                        f"trades_{pair}.csv", "text/csv")

@@ -80,19 +80,21 @@ A Streamlit app (`app/streamlit_app.py`) lets you explore the pipeline interacti
 * **Pair selection**: the selection funnel and the pairs that survive each statistical filter.
 * **Pair explorer**: spread, z-score and trades for an individual pair.
 
-> The screenshots below use **synthetic demo data** (sidebar toggle "Use synthetic demo data"), not real market results.
+**Live dashboard: https://ml-pairs-trading-pipeline-wwi5kjehrxrbdxawr7fezx.streamlit.app/**
 
-![Overview (demo data)](assets/ui_overview.png)
-*Overview page, synthetic demo data.*
+The screenshots below show the real cached Yahoo Finance prices (out-of-sample window 2021 to 2023). Results are illustrative, not investment advice.
 
-![Strategy lab (demo data)](assets/ui_strategy_lab.png)
-*Strategy lab page, synthetic demo data.*
+![Overview](assets/ui_overview.png)
+*Overview page.*
 
-![Pair selection (demo data)](assets/ui_pair_selection.png)
-*Pair selection page, synthetic demo data.*
+![Strategy lab](assets/ui_strategy_lab.png)
+*Strategy lab page.*
 
-![Pair explorer (demo data)](assets/ui_pair_explorer.png)
-*Pair explorer page, synthetic demo data.*
+![Pair selection](assets/ui_pair_selection.png)
+*Pair selection page.*
+
+![Pair explorer](assets/ui_pair_explorer.png)
+*Pair explorer page.*
 
 ### Run it locally
 
