@@ -1,6 +1,6 @@
 # Strategy experiment on simulated data with known ground truth
 
-Branch `adk7712/strategy-experiment`. Purpose: give a decision input on whether to adopt the
+Experiment (originally on the `adk7712/strategy-experiment` branch, since merged into `master`). Purpose: give a decision input on whether to adopt the
 opt-in changes (`selection_spread="static"`, `multiple_testing="bh"`, tighter Hurst limit,
 `warm_start`) or keep the current strategy. Everything below is simulated; nothing here uses real prices.
 Reproduce with `python scripts/compare_strategies.py --source sim --seeds 100 --bt-seeds 50`
