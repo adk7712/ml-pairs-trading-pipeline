@@ -42,7 +42,7 @@ Within each cluster, pairs must pass a three-tier rigorous test:
 * **Ornstein-Uhlenbeck Half-Life**: Rejects pairs with mean reversion speeds that are too fast (< 20 days) or too slow (> 250 days).
 * **Hurst Exponent Filter**: Strictly accepts only series with **H < 0.45** to confirm mean-reverting behavior (H = 0.5 is a random walk) and filter out "drifting" pairs.
 
-###### Note: These paramaters can be tweaked.
+*Note: these parameters can be tweaked.*
 
 ### 3. Backtesting Engine & Execution
 The engine is designed to simulate institutional-grade execution by strictly separating **Signal Generation** from **Trade Execution**.
@@ -50,6 +50,7 @@ The engine is designed to simulate institutional-grade execution by strictly sep
 * **Lazy Hedging Logic**: Signals are generated based on Adjusted Close prices, but orders are filled at the **next day’s Open**. This eliminates "look-ahead bias" and accounts for overnight risk.
 * **Accounting Integrity**: The engine tracks cash and share holdings explicitly, initializing each pair with its allocated capital base to provide accurate Sharpe and Drawdown metrics.
 * **Dynamic Sizing**: Position sizes are scaled based on the 60-day rolling volatility of the spread to maintain a constant **1% risk per trade**.
+
 ---
 
 ## Analysis Reports
@@ -100,19 +101,21 @@ The screenshots below show the real cached Yahoo Finance prices (out-of-sample w
 
 ```bash
 pip install -r requirements.txt
-python scripts/build_price_cache.py   # optional: pre-download real prices
 streamlit run app/streamlit_app.py
 ```
 
-Use the "Use synthetic demo data" toggle in the sidebar to explore the app offline. Without `data/prices_cache.parquet` the app starts in demo mode and shows a banner; run `python scripts/build_price_cache.py` (always downloads fresh data and replaces the cache only on success) to enable real data. Turning demo mode off without a cache attempts one download, and a failure is remembered for 10 minutes.
+The repository already includes real cached prices (`data/prices_cache.parquet`, Yahoo Finance, 2015 to 2023), so the app works offline with no extra step. Run `python scripts/build_price_cache.py` only if you want to refresh the prices; it always downloads fresh data and replaces the cache only on success.
+
+Synthetic demo data is hidden from the dashboard. It appears only when the page is opened with `?dev=1`, or when `data/prices_cache.parquet` is missing (the app then starts in demo mode and shows a banner).
 
 ### Project layout
 
 ```
-main.py            # command-line entry point
+main.py            # command-line entry point (downloads fresh prices)
 pipeline.py        # run_pipeline(config, prices, progress)
 config.py          # StrategyConfig
 data.py            # price download (yfinance)
+demo_data.py       # synthetic demo prices (dev mode / no cache)
 clustering.py      # PCA + K-Means asset segmentation
 pair_selection.py  # cointegration / Hurst / half-life funnel
 hurst.py           # Hurst exponent
@@ -123,7 +126,7 @@ visualizations.py  # report charts
 assets/            # report images
 app/               # Streamlit dashboard (streamlit_app.py + pages)
 tests/             # pytest suite and synthetic data
-scripts/           # build_price_cache.py
+scripts/           # build_price_cache.py, compare_strategies.py, simulate_ground_truth.py
 requirements.txt
 requirements-dev.txt  # runtime + test dependencies
 ```
@@ -172,6 +175,7 @@ The free tier puts apps to sleep when idle and has limited memory. Hugging Face 
     ```bash
     python3 main.py
     ```
+    Note: `main.py` always downloads fresh prices from Yahoo Finance, so it needs an internet connection and does not use the committed cache. Results can differ slightly from the figures above.
 
 ## Future Work
 * **Risk-Parity Capital Allocation**: Move away from equal-weighting toward volatility-targeted allocation to improve the portfolio's overall Sharpe ratio.
